@@ -313,17 +313,18 @@ h1 em { color:var(--green); font-weight:400; }
    scroll timelines skip it, and a page that doesn't scroll shows nothing. */
 @supports (animation-timeline: scroll()) {
   .reading-progress {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-    height: 3px; background: var(--green);
-    transform-origin: left; transform: scaleX(0);
+    position: fixed; top: 0; left: 0; z-index: 30;
+    width: 0; height: 3px; background: var(--green);
     pointer-events: none;
-    /* Firefox needs a non-zero duration; the scroll position sets the timing. */
+    /* Animate width, not transform: iOS Safari runs transform scroll animations
+       off the main thread, and that path resets the bar when a fling is stopped
+       by a tap. Firefox needs a non-zero duration; scroll sets the timing. */
     animation: reading-progress 1ms linear both;
     animation-timeline: scroll(root block);
   }
   @media print { .reading-progress { display: none; } }
 }
-@keyframes reading-progress { to { transform: scaleX(1); } }
+@keyframes reading-progress { to { width: 100%; } }
 
 .share { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:18px 0; border-top:1px solid var(--line); }
 .share-label { color:var(--muted); font-size:13px; font-weight:600; }
