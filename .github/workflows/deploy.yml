@@ -22,13 +22,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Shrink images and strip photo metadata (GPS, camera info) in the repo
+      - name: Shrink images and videos and strip their metadata (GPS, camera info) in the repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main # include uploads that landed while this run was queued
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl imagemagick optipng
+          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl imagemagick optipng ffmpeg
           find assets/images -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
             while IFS= read -r -d '' f; do
               read -r w h q < <(identify -format '%w %h %Q\n' "$f[0]")
@@ -42,9 +42,47 @@ jobs:
             done
           exiftool -r -overwrite_original -all= -tagsfromfile @ -Orientation -ICC_Profile \
             -ext jpg -ext jpeg -ext png -ext webp assets/images
-          if [ -n "$(git status --porcelain assets/images)" ]; then
-            git add assets/images
-            git commit -m "Optimize images and strip metadata"
+          # Videos: keep one video + one audio stream, drop all metadata and encoder notes.
+          strip=(-map_metadata -1 -map_metadata:s -1 -map_chapters -1
+                 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact -movflags +faststart)
+          clean() {
+            ffmpeg -nostdin -loglevel error -y -i "$1" -map 0:V:0 -map '0:a:0?' -c copy \
+              -bsf:v filter_units=remove_types=6 "${strip[@]}" "$2"
+          }
+          mkdir -p assets/videos
+          find assets/videos -type f -iname '*.mp4' ! -name '*.tmp*.mp4' -print0 |
+            while IFS= read -r -d '' f; do
+              read -r codec w h < <(ffprobe -v error -select_streams V:0 \
+                -show_entries stream=codec_name,width,height -of csv=p=0 "$f" | tr ',' ' ')
+              short=$(( w < h ? w : h ))
+              src="$f"
+              if [ "$codec" != h264 ] || [ "$short" -gt 720 ]; then
+                # One-time web encode: H.264 with the short side capped at 720px.
+                ffmpeg -nostdin -loglevel error -y -i "$f" -map 0:V:0 -map '0:a:0?' \
+                  -vf "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)',format=yuv420p" \
+                  -c:v libx264 -profile:v high -preset slow -crf 23 -threads 1 \
+                  -c:a aac -b:a 128k -ac 2 "${strip[@]}" "$f.enc.tmp.mp4"
+                src="$f.enc.tmp.mp4"
+              fi
+              clean "$src" "$f.tmp.mp4"
+              rm -f "$f.enc.tmp.mp4"
+              if cmp -s "$f" "$f.tmp.mp4"; then
+                rm "$f.tmp.mp4"
+              else
+                # A cleaned file only settles on its second pass; save that one so later runs change nothing.
+                clean "$f.tmp.mp4" "$f.tmp2.mp4"
+                mv "$f.tmp2.mp4" "$f"; rm "$f.tmp.mp4"
+              fi
+            done
+          # Safety gate: stop the deploy if anything identifying survived.
+          if [ -n "$(find assets/videos -type f -iname '*.mp4' -print -quit)" ] &&
+             exiftool -q -a -G1 -s -ext mp4 -r assets/videos |
+               grep -E '^\[(Keys|UserData|ItemList|XMP[^]]*)\]|GPS|Location|\bMake\b|\bModel\b|Software|Encoder'; then
+            echo "::error::Video metadata survived cleaning (see above)"; exit 1
+          fi
+          if [ -n "$(git status --porcelain assets/images assets/videos)" ]; then
+            git add assets/images assets/videos
+            git commit -m "Optimize media and strip metadata"
             git push origin HEAD:main
           fi
       - name: Setup Ruby

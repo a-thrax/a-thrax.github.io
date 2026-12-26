@@ -54,21 +54,27 @@ To add a caption (e.g. a description or the photo's source), write it on the lin
 
 Tip: if the photo is very large (e.g. straight off a phone), resize it to around 2000px on the longest side before uploading. It'll load faster for readers and the page will still look great.
 
-## 6b. Add a video (optional)
+## 6b. Add a short video (optional)
 
-There isn't a way to upload a video file directly for this — GitHub's website only accepts files up to 25MB, which most videos exceed. Instead:
+A short clip plays in the article like a GIF: silently, on a loop, while it's on screen. Readers tap the speaker button for sound. Browsers never allow sound to start on its own.
 
-1. Upload your video to YouTube or Vimeo. If you don't want it publicly listed/searchable, choose the **Unlisted** privacy option when uploading — it'll still play for anyone with the article link.
-2. On the video's page, click **Share**, then **Embed**, and copy the code shown (it starts with `<iframe ...>`).
-3. In your article, paste it like this, replacing `PASTE-EMBED-CODE-HERE` with what you copied:
+**Before uploading** (uploads are limited to 20 MB):
+- Keep it short (about 10–30 seconds) and give the file a descriptive name, e.g. `odos-agioy-stefanoy-vradi.mp4`. Phone names like `PXL_20261112_221812.mp4` reveal when it was filmed.
+- On a computer, this one command shrinks it and removes all hidden data (location, phone model, dates):
+  `ffmpeg -i original.mp4 -map 0:V:0 -map '0:a:0?' -map_metadata -1 -vf "scale=-2:720" -pix_fmt yuv420p -c:v libx264 -crf 23 -c:a aac -b:a 128k -movflags +faststart clean.mp4`
+  (`scale=-2:720` is for horizontal clips; use `scale=720:-2` for vertical ones.)
+- Remember the sound itself can give things away: voices, names, recognisable places.
 
-```html
-<div class="video-wrapper">
-PASTE-EMBED-CODE-HERE
-</div>
-```
+The website also strips hidden data automatically after upload, but the file you upload stays in the site's public history. So clean it first.
 
-The video will automatically resize to fit the page, including on phones.
+**In Pages CMS:**
+1. Go to **Βίντεο** and upload the clip.
+2. In the article, switch the editor to **Source** mode and type, on its own line: `![short Greek description](/assets/videos/your-file-name.mp4)`
+3. For a caption, write an italic line right below it, as for images.
+
+The editor's preview shows a broken image for the video; that's expected. The published article plays it.
+
+**Longer videos** belong on YouTube or Vimeo (choose **Unlisted** if you don't want them searchable). Click **Share → Embed** and paste the `<iframe …>` code into the article in Source mode.
 
 ## 7. Commit
 

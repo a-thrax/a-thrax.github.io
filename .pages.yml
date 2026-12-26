@@ -1,8 +1,17 @@
 media:
-  input: assets/images
-  output: /assets/images
-  extensions: [jpg, jpeg, png, webp]
-  rename: safe   # slugify uploaded filenames (no spaces, apostrophes or Greek letters)
+  - name: images
+    label: Εικόνες
+    input: assets/images
+    output: /assets/images
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe   # slugify uploaded filenames (no spaces, apostrophes or Greek letters)
+  - name: videos
+    label: Βίντεο
+    input: assets/videos
+    output: /assets/videos
+    extensions: [mp4]
+    rename: safe
+    maxsize: 20MB
 
 content:
   - name: posts
@@ -46,7 +55,7 @@ content:
         options: { maxlength: 160 }
       - name: body
         label: Κείμενο
-        description: "Περιγράψτε κάθε εικόνα μέσα στις αγκύλες: ![περιγραφή](…). Λεζάντα εικόνας: γράψτε τη στην αμέσως επόμενη γραμμή κάτω από την εικόνα και κάντε όλη τη γραμμή πλάγια (italic)."
+        description: "Περιγράψτε κάθε εικόνα μέσα στις αγκύλες: ![περιγραφή](…). Λεζάντα εικόνας: γράψτε τη στην αμέσως επόμενη γραμμή κάτω από την εικόνα και κάντε όλη τη γραμμή πλάγια (italic). Βίντεο: ανεβάστε το στα Βίντεο και γράψτε σε λειτουργία Source ![περιγραφή](/assets/videos/όνομα.mp4)."
         type: rich-text
 
   - name: topics

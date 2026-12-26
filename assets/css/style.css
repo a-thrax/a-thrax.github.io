@@ -270,6 +270,19 @@ h1 em { color:var(--green); font-weight:400; }
 .post-content img.medium { width: 50%; }
 .post-content figure { margin: 10px 0 22px; }
 .post-content figure img { margin-bottom: 8px; }
+.post-content .gifv { position: relative; display: block; text-indent: 0; margin: 10px 0 22px; }
+.post-content figure .gifv { margin-bottom: 8px; }
+.post-content .gifv video { width: 100%; height: auto; border-radius: 13px; display: block; background: var(--line); }
+.gifv-btn {
+  position: absolute; bottom: 10px; width: 38px; height: 38px; padding: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: rgba(8, 44, 77, .72); color: #fff; cursor: pointer;
+}
+.gifv-btn:hover { background: rgba(8, 44, 77, .9); }
+.gifv-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px var(--blue-deep); }
+.gifv-btn svg { width: 20px; height: 20px; }
+.gifv-sound { right: 10px; }
+.gifv-pause { right: 56px; }
 .post-content figcaption { font-size: 14px; line-height: 1.5; color: var(--muted); font-style: italic; text-align: center; }
 .post .article-meta { margin-top: 10px; }
 
