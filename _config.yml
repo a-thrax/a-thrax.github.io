@@ -70,3 +70,9 @@ exclude:
   - Gemfile.lock
   - vendor
   - node_modules
+
+# Temporary seasonal snow effect (assets/js/snow.js).
+# Set enabled: false to switch off; it also stops by itself after `until`.
+snow:
+  enabled: true
+  until: "2027-01-07"

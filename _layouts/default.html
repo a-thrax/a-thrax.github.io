@@ -12,5 +12,6 @@
   </main>
   {% include footer.html %}
   <script src="{{ "/assets/js/script.js" | relative_url }}"></script>
+  {% if site.snow.enabled %}<script src="{{ "/assets/js/snow.js" | relative_url }}" data-until="{{ site.snow.until }}" defer></script>{% endif %}
 </body>
 </html>
