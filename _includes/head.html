@@ -1,6 +1,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="max-image-preview:large">
+{% comment %}Applies a saved light/dark choice before first paint, so the page never flashes the other theme. No saved choice = follow the system.{% endcomment %}
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}">
 <link rel="icon" type="image/png" href="{{ "/assets/favicon.png" | relative_url }}">
 <link rel="apple-touch-icon" href="{{ "/assets/apple-touch-icon.png" | relative_url }}">

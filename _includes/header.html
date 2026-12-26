@@ -21,6 +21,9 @@
       <a href="{{ "/about/" | relative_url }}">Σχετικά</a>
     </nav>
 
-    <button class="menu-btn" id="menuBtn" aria-label="Άνοιγμα μενού">☰</button>
+    <div class="header-actions">
+      <button type="button" class="theme-btn" id="themeBtn" hidden>{% include icons/moon.svg %}{% include icons/sun.svg %}</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Άνοιγμα μενού">☰</button>
+    </div>
   </div>
 </header>

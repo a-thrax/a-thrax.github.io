@@ -7,6 +7,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  setupThemeToggle();
+
   const share = document.querySelector(".share");
   if (share) {
     const { title, url } = share.dataset;
@@ -112,4 +114,43 @@ function setupVideos() {
     if (reduceMotion) video.dataset.userPaused = "1";
     observer.observe(video);
   });
+}
+
+// Light/dark toggle. With nothing saved the page follows the system setting
+// (including Apple's sunset-based "Auto"); the button saves the opposite of what
+// is showing, and forgets the choice once it matches the system again.
+function setupThemeToggle() {
+  const btn = document.getElementById("themeBtn");
+  if (!btn) return;
+  const root = document.documentElement;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const system = () => (systemDark.matches ? "dark" : "light");
+  const current = () => root.dataset.theme || system();
+  const render = () => {
+    const dark = current() === "dark";
+    btn.querySelector(".icon-moon").style.display = dark ? "none" : "";
+    btn.querySelector(".icon-sun").style.display = dark ? "" : "none";
+    const label = dark ? "Φωτεινό θέμα" : "Σκοτεινό θέμα";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  };
+
+  btn.addEventListener("click", () => {
+    const next = current() === "dark" ? "light" : "dark";
+    try {
+      if (next === system()) {
+        delete root.dataset.theme;
+        localStorage.removeItem("theme");
+      } else {
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+      }
+    } catch (e) {
+      root.dataset.theme = next;
+    }
+    render();
+  });
+  systemDark.addEventListener("change", render);
+  render();
+  btn.hidden = false;
 }
