@@ -2,6 +2,7 @@
 layout: default
 ---
 {% assign topic = site.topics | where: "slug", page.topic | first %}
+<div class="reading-progress" aria-hidden="true"></div>
 <article class="post">
   <div class="article-meta">
     {% if topic %}<span>{{ topic.name }}</span>{% endif %}
